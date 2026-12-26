@@ -1,0 +1,24 @@
+# Python / venv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local models & audio artifacts
+models/
+*.onnx
+*.onnx.json
+*.wav
+*.mp3
+
+# Secrets & local config
+.env
+*.local.json
+
+# Editor & backup files
+*.bak
+*.bak*
+*.swp
+.vscode/
+.idea/
+.DS_Store
