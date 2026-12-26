@@ -1,4 +1,5 @@
 import json
+import shutil
 import subprocess
 import threading
 import time
@@ -25,6 +26,9 @@ class NotificationWatcher:
         return False
 
     def _run(self) -> None:
+        # Desktop notification capture relies on Linux's busctl; stay idle elsewhere.
+        if not shutil.which("busctl"):
+            return
         cmd = [
             "busctl", "--user", "--json=short",
             "monitor",

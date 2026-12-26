@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DEST="${HOME}/jarvis/models/piper"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DEST="${ROOT}/models/piper"
 mkdir -p "$DEST"
 
 HF_BASE="https://huggingface.co/rhasspy/piper-voices/resolve/main"

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jarvis Setup &amp; Control</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="orb" id="orb" aria-hidden="true"></span>
+        <div>
+          <h1>JARVIS</h1>
+          <p>Setup Wizard</p>
+        </div>
+      </div>
+
+      <div class="side-block">
+        <span class="side-label">This machine</span>
+        <strong id="side-platform">Detecting…</strong>
+        <span class="side-sub" id="side-sub">Python &amp; tools check</span>
+      </div>
+
+      <ol class="stepper" id="stepper" aria-label="Setup progress">
+        <li data-step="system"><span class="dot"></span><div><b>System</b><small>Tools &amp; platform</small></div></li>
+        <li data-step="venv"><span class="dot"></span><div><b>Python env</b><small>Virtualenv &amp; deps</small></div></li>
+        <li data-step="models"><span class="dot"></span><div><b>Voice models</b><small>Piper, VAD, ASR, KWS</small></div></li>
+        <li data-step="config"><span class="dot"></span><div><b>Configuration</b><small>LLM, language, weather</small></div></li>
+        <li data-step="ready"><span class="dot"></span><div><b>Ready</b><small>Verified &amp; healthy</small></div></li>
+      </ol>
+
+      <div class="side-status" id="side-status">
+        <span class="status-pill" id="side-status-pill">Checking…</span>
+        <p id="side-status-text">Running health check on your Jarvis installation.</p>
+      </div>
+
+      <div class="side-foot">
+        <span>Setup wizard v1.1.0</span>
+        <span id="env-note">Desktop bridge</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <nav class="tabs" role="tablist" aria-label="Sections">
+          <button class="tab active" data-tab="setup" role="tab" aria-selected="true">Setup Wizard</button>
+          <button class="tab" data-tab="control" role="tab" aria-selected="false">Control</button>
+        </nav>
+        <button id="btn-check" class="btn ghost small" type="button">
+          <span class="btn-ico">↻</span> Run health check
+        </button>
+      </header>
+
+      <!-- ===================== SETUP TAB ===================== -->
+      <section class="panel active" id="tab-setup" role="tabpanel">
+        <div class="hero">
+          <div>
+            <h2>Set up Jarvis</h2>
+            <p>Configure your assistant, install what is missing and verify everything in one guided pass.</p>
+          </div>
+          <span class="hero-chip">Linux · macOS · Windows</span>
+        </div>
+
+        <div class="check-banner hidden" id="check-banner" role="status">
+          <div class="check-head">
+            <span class="check-ico" id="check-icon">✓</span>
+            <div>
+              <strong id="check-title">Ready</strong>
+              <p id="check-detail"></p>
+            </div>
+          </div>
+          <ul class="check-list" id="check-list"></ul>
+        </div>
+
+        <div class="grid">
+          <section class="card">
+            <div class="card-head">
+              <span class="card-num">01</span>
+              <div>
+                <h3>Configuration</h3>
+                <p>Saved locally to <code>.env</code> (gitignored). Secrets never leave your machine.</p>
+              </div>
+            </div>
+
+            <div class="form">
+              <label class="field">
+                <span>LLM provider</span>
+                <select id="llm-preset">
+                  <option value="http://127.0.0.1:8080/v1">Colibri — local (default)</option>
+                  <option value="http://127.0.0.1:11434/v1">Ollama — local</option>
+                  <option value="http://127.0.0.1:1234/v1">LM Studio — local</option>
+                  <option value="https://api.openai.com/v1">OpenAI</option>
+                  <option value="__custom">Custom URL…</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>LLM endpoint URL</span>
+                <input id="llm-url" type="url" spellcheck="false" placeholder="http://127.0.0.1:8080/v1" />
+              </label>
+
+              <div class="row">
+                <label class="field">
+                  <span>API key <em>optional</em></span>
+                  <input id="llm-api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Leave blank if not needed" />
+                </label>
+                <label class="field">
+                  <span>Model ID <em>optional</em></span>
+                  <input id="llm-model" type="text" autocomplete="off" spellcheck="false" placeholder="Auto-detected when empty" />
+                </label>
+              </div>
+
+              <div class="row three">
+                <label class="field">
+                  <span>Language mode</span>
+                  <select id="lang-mode">
+                    <option value="auto">Auto (EN / PL sticky)</option>
+                    <option value="en">English</option>
+                    <option value="pl">Polski</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Units</span>
+                  <select id="weather-unit">
+                    <option value="celsius">Metric (°C)</option>
+                    <option value="fahrenheit">Imperial (°F)</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Default city</span>
+                  <input id="weather-city" type="text" autocomplete="off" placeholder="e.g. Warsaw" />
+                </label>
+              </div>
+
+              <details class="advanced">
+                <summary>Advanced · Discord integration</summary>
+                <p class="hint">Optional voice control for Discord (mute, deafen, call). Stored in your user config with owner-only permissions.</p>
+                <div class="row">
+                  <label class="field">
+                    <span>Discord client ID</span>
+                    <input id="discord-id" type="text" autocomplete="off" spellcheck="false" placeholder="Leave blank to keep current / disabled" />
+                  </label>
+                  <label class="field">
+                    <span>Discord client secret</span>
+                    <input id="discord-secret" type="password" autocomplete="off" spellcheck="false" placeholder="Leave blank to keep current" />
+                  </label>
+                </div>
+              </details>
+            </div>
+          </section>
+
+          <section class="card options-card">
+            <div class="card-head">
+              <span class="card-num">02</span>
+              <div>
+                <h3>Setup steps</h3>
+                <p>Pick what the wizard should do. Safe to re-run at any time.</p>
+              </div>
+            </div>
+
+            <div class="options">
+              <label class="option">
+                <input type="checkbox" id="opt-install-system" />
+                <div>
+                  <b>Install missing system packages</b>
+                  <small id="opt-install-hint">Uses your package manager (may prompt for sudo).</small>
+                </div>
+              </label>
+
+              <label class="option">
+                <input type="checkbox" id="opt-venv" checked />
+                <div>
+                  <b>Create / update Python virtualenv</b>
+                  <small>Installs pinned packages from requirements.txt into <code>.venv</code>.</small>
+                </div>
+              </label>
+              <label class="option sub-option">
+                <input type="checkbox" id="opt-recreate" />
+                <div>
+                  <b>Recreate virtualenv from scratch</b>
+                  <small>Deletes <code>.venv</code> first — use if dependencies are broken.</small>
+                </div>
+              </label>
+
+              <label class="option">
+                <input type="checkbox" id="opt-models" checked />
+                <div>
+                  <b>Download / verify voice models</b>
+                  <small>Piper voices (~130 MB), wake-word (~30 MB), speech (~700 MB), VAD.</small>
+                </div>
+              </label>
+
+              <label class="option" id="hyprland-option">
+                <input type="checkbox" id="opt-hyprland" />
+                <div>
+                  <b>Add Hyprland barge-in keybind</b>
+                  <small>Binds <code>SUPER + End</code> to instantly interrupt Jarvis speech. Linux only.</small>
+                </div>
+              </label>
+            </div>
+
+            <div class="actions">
+              <button id="btn-run" class="btn primary" type="button">
+                <span class="btn-ico">⚡</span> Run setup
+              </button>
+              <button id="btn-save" class="btn ghost" type="button">Save configuration only</button>
+            </div>
+            <p class="hint center" id="run-hint">Nothing runs until you press the button.</p>
+          </section>
+        </div>
+
+        <section class="card console-card">
+          <div class="console-head">
+            <div class="console-title">
+              <span class="live-dot"></span>
+              <span>Live setup log</span>
+              <span class="progress" id="log-progress" hidden></span>
+            </div>
+            <span class="badge" id="log-badge">IDLE</span>
+          </div>
+          <pre id="setup-log" aria-live="polite">Ready. Review the options above, then press “Run setup”.</pre>
+        </section>
+      </section>
+
+      <!-- ===================== CONTROL TAB ===================== -->
+      <section class="panel" id="tab-control" role="tabpanel">
+        <div class="hero">
+          <div>
+            <h2>Control center</h2>
+            <p>Start the voice daemon, interrupt speech mid-sentence and keep an eye on the runtime.</p>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric" id="m-platform"><span class="k">Platform</span><span class="v" id="ctrl-platform">—</span><span class="d" id="ctrl-platform-d"></span></div>
+          <div class="metric" id="m-venv"><span class="k">Python env</span><span class="v" id="ctrl-venv">—</span><span class="d" id="ctrl-venv-d"></span></div>
+          <div class="metric" id="m-voices"><span class="k">Piper voices</span><span class="v" id="ctrl-voices">—</span><span class="d" id="ctrl-voices-d"></span></div>
+          <div class="metric" id="m-models"><span class="k">Speech pipeline</span><span class="v" id="ctrl-models">—</span><span class="d" id="ctrl-models-d"></span></div>
+          <div class="metric" id="m-config"><span class="k">Configuration</span><span class="v" id="ctrl-config">—</span><span class="d" id="ctrl-config-d"></span></div>
+          <div class="metric" id="m-llm"><span class="k">LLM endpoint</span><span class="v" id="ctrl-llm">—</span><span class="d" id="ctrl-llm-d"></span></div>
+        </div>
+
+        <div class="actions">
+          <button id="btn-start" class="btn primary" type="button"><span class="btn-ico">▶</span> Launch Jarvis</button>
+          <button id="btn-interrupt" class="btn danger" type="button"><span class="btn-ico">■</span> Interrupt speech</button>
+          <button id="btn-rescan" class="btn ghost" type="button"><span class="btn-ico">↻</span> Rescan</button>
+        </div>
+
+        <section class="card console-card">
+          <div class="console-head">
+            <div class="console-title"><span class="live-dot"></span><span>Runtime log</span></div>
+            <span class="badge" id="control-badge">STANDBY</span>
+          </div>
+          <pre id="control-log" aria-live="polite">Standing by. Press “Launch Jarvis” to start the daemon.</pre>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

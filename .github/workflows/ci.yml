@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  wizard:
+    name: Wizard (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Show wizard version
+        run: python setup_wizard.py --version
+
+      - name: Show wizard help
+        run: python setup_wizard.py --help
+
+      - name: Run wizard test suite
+        run: python -m unittest discover -s tests -v
+
+      - name: JSON health check is valid JSON
+        shell: bash
+        run: |
+          set +e
+          python setup_wizard.py --check --json > check.json
+          set -e
+          python -c "import json; d=json.load(open('check.json', encoding='utf-8')); assert 'checks' in d and 'platform' in d and 'config' in d; print('ok:', d['ok'], len(d['checks']), 'checks')"
+        if: runner.os != 'Windows'
+
+      - name: JSON health check is valid JSON (Windows)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          python setup_wizard.py --check --json > check.json
+          $code = $LASTEXITCODE
+          Write-Host "wizard exit code: $code"
+          python -c "import json; d=json.load(open('check.json', encoding='utf-8')); assert 'checks' in d and 'platform' in d and 'config' in d; print('ok:', d['ok'], len(d['checks']), 'checks')"
+        if: runner.os == 'Windows'

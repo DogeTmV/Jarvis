@@ -10,7 +10,7 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-CONFIG_DIR = Path.home() / ".config" / "jarvis"
+CONFIG_DIR = Path(os.environ.get("JARVIS_CONFIG_DIR") or (Path.home() / ".config" / "jarvis"))
 ENV_FILE = CONFIG_DIR / "env"
 TOKEN_FILE = CONFIG_DIR / "discord_token.json"
 CHANNELS_FILE = CONFIG_DIR / "channels.json"
@@ -113,7 +113,9 @@ def resolve_channel(
 
 
 def find_ipc_socket() -> str:
-    runtime = os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+    getuid = getattr(os, "getuid", None)
+    uid = getuid() if getuid else 0
+    runtime = os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{uid}")
     prefixes = [
         runtime,
         f"{runtime}/app/com.discordapp.Discord",

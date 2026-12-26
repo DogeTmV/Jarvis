@@ -56,7 +56,19 @@ TTS_VOICE_PL = os.getenv("TTS_VOICE_PL", "pl-PL-MarekNeural").strip()
 VOICE_MAP = {"en": TTS_VOICE_EN, "pl": TTS_VOICE_PL}
 VOICE_RATE = {"en": "+0%", "pl": "+0%"}
 VOICE_PITCH = {"en": "+0Hz", "pl": "+0Hz"}
-PIPER_BIN = str(BASE_DIR / ".venv" / "bin" / "piper")
+def _find_piper_bin() -> str:
+    candidates = [
+        BASE_DIR / ".venv" / "bin" / "piper",
+        BASE_DIR / ".venv" / "Scripts" / "piper.exe",
+        BASE_DIR / ".venv" / "bin" / "piper.exe",
+    ]
+    for candidate in candidates:
+        if candidate.is_file():
+            return str(candidate)
+    return shutil.which("piper") or str(candidates[0])
+
+
+PIPER_BIN = _find_piper_bin()
 PIPER_MODELS = {
     "en": str(MODELS_DIR / "piper" / "en_US-ryan-medium.onnx"),
     "pl": str(MODELS_DIR / "piper" / "pl_PL-gosia-medium.onnx"),
@@ -136,7 +148,8 @@ def _on_sigusr1(_signum, _frame):
     manual_trigger = True
 
 
-signal.signal(signal.SIGUSR1, _on_sigusr1)
+if hasattr(signal, "SIGUSR1"):
+    signal.signal(signal.SIGUSR1, _on_sigusr1)
 
 
 # --- Dynamic Island IPC ---
